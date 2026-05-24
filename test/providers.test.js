@@ -32,3 +32,26 @@ test("deepseek can be used as a run provider override", () => {
 test("deepseek is available in the interactive picker", () => {
   assert.ok(PICKABLE.includes("deepseek"));
 });
+
+test("envVarOverride replaces the provider default envVar", () => {
+  const provider = resolveProvider("claude", undefined, "MY_CUSTOM_BASE_URL");
+
+  assert.equal(provider.envVar, "MY_CUSTOM_BASE_URL");
+  assert.equal(provider.command, "claude");
+  assert.equal(provider.format, "anthropic");
+});
+
+test("envVarOverride applies when using a provider override", () => {
+  const provider = resolveProvider("my-tool", "openai", "MY_OPENAI_BASE_URL");
+
+  assert.equal(provider.command, "my-tool");
+  assert.equal(provider.format, "openai");
+  assert.equal(provider.envVar, "MY_OPENAI_BASE_URL");
+});
+
+test("envVarOverride applies to unknown command fallback", () => {
+  const provider = resolveProvider("unknown-cli", undefined, "VENDOR_API_URL");
+
+  assert.equal(provider.command, "unknown-cli");
+  assert.equal(provider.envVar, "VENDOR_API_URL");
+});

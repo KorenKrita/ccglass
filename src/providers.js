@@ -55,14 +55,19 @@ export const PROVIDERS = {
 export const PICKABLE = ["claude", "codex", "deepseek", "kimi"]; // shown in the no-arg picker
 
 // Resolve a provider from a CLI token (e.g. "claude"), falling back to a custom
-// command wrapped under an explicit --provider.
-export function resolveProvider(name, providerOverride) {
+// command wrapped under an explicit --provider. Pass envVarOverride to replace
+// the provider's default envVar (e.g. via --env-var on the CLI).
+export function resolveProvider(name, providerOverride, envVarOverride) {
+  let p;
   if (providerOverride && PROVIDERS[providerOverride]) {
-    const p = { ...PROVIDERS[providerOverride] };
+    p = { ...PROVIDERS[providerOverride] };
     if (name) p.command = name;
-    return p;
+  } else if (PROVIDERS[name]) {
+    p = { ...PROVIDERS[name] };
+  } else {
+    // Unknown command: default to anthropic env (most CLIs people wrap are Claude-like).
+    p = { label: name, command: name, format: "anthropic", envVar: "ANTHROPIC_BASE_URL", upstream: "https://api.anthropic.com" };
   }
-  if (PROVIDERS[name]) return { ...PROVIDERS[name] };
-  // Unknown command: default to anthropic env (most CLIs people wrap are Claude-like).
-  return { label: name, command: name, format: "anthropic", envVar: "ANTHROPIC_BASE_URL", upstream: "https://api.anthropic.com" };
+  if (envVarOverride) p.envVar = envVarOverride;
+  return p;
 }

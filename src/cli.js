@@ -30,6 +30,7 @@ USAGE
 
 OPTIONS
   --provider <claude|codex|deepseek|kimi|openai>   Force format/env for \`run\`
+  --env-var <name>    Override the env var used to point the client at the proxy
   --upstream <url>    Override the upstream API
   --port <n>          Dashboard port (default: auto)
   --proxy-port <n>    Proxy port (default: auto)
@@ -59,6 +60,7 @@ function parseArgs(argv) {
     else if (a === "--dir") opts.dir = path.resolve(argv[++i]);
     else if (a === "--upstream") opts.upstream = argv[++i];
     else if (a === "--provider") opts.provider = argv[++i];
+    else if (a === "--env-var") opts.envVar = argv[++i];
     else if (a === "--open") opts.open = true;
     else if (a === "--no-open") opts.open = false;
     else if (a === "--no-redact") opts.redact = false;
@@ -141,7 +143,7 @@ function settingsEnvBaseUrl() {
 }
 
 async function wrap(command, args, opts) {
-  const provider = resolveProvider(command, opts.provider);
+  const provider = resolveProvider(command, opts.provider, opts.envVar);
   const claudeBased = provider.command === "claude";
 
   // If a provider switcher wrote ANTHROPIC_BASE_URL into settings.json and the
